@@ -1,0 +1,150 @@
+[
+ {
+  "name": "vc-anonymise-file-names",
+  "description": "AnonymiseFileNames: Renames uploaded files so the original name never leaves your PC",
+  "version": "3.2.0",
+  "format": "js",
+  "platform": "desktop",
+  "url": "vc-anonymise-file-names.js",
+  "sha256": "70c0b673f2f29b347136a70ea975f8d0a1d2f6dc401baaffd13e6c50dbc06437"
+ },
+ {
+  "name": "vc-copy-emoji-markdown",
+  "description": "CopyEmojiMarkdown: Message menu: copy the emojis, reactions and stickers of a message",
+  "version": "3.2.0",
+  "format": "js",
+  "platform": "desktop",
+  "url": "vc-copy-emoji-markdown.js",
+  "sha256": "d6f9dfc8387912afbdf5fd3855bc8aa1b2847440311b4bed098db363678e170f"
+ },
+ {
+  "name": "vc-copy-user-urls",
+  "description": "CopyUserURLs: Message menu: copy user URL and message link",
+  "version": "3.2.0",
+  "format": "js",
+  "platform": "desktop",
+  "url": "vc-copy-user-urls.js",
+  "sha256": "c7db3e30bfdb53559ac13d585204ee5e35fdc0bf2151c9bd42090c07c63cd608"
+ },
+ {
+  "name": "vc-fakenitro",
+  "description": "FakeNitro: Any emoji as a link, ;stickername sends any sticker, fakes render as real + Nitro safety guard",
+  "version": "3.2.0",
+  "format": "js",
+  "platform": "desktop",
+  "url": "vc-fakenitro.js",
+  "sha256": "d9d3db742f01ab8125fe41e401a6b5375d8204371ba8d39b5ee6302e6513bb40"
+ },
+ {
+  "name": "vc-fixembeds",
+  "description": "FixEmbeds: Links you send from x.com, instagram and tiktok get working embeds",
+  "version": "3.2.0",
+  "format": "js",
+  "platform": "desktop",
+  "url": "vc-fixembeds.js",
+  "sha256": "26e0e37fe3c29b963c6861dbf6f42717eb5c836d81b7790742cce69ccbaf12e5"
+ },
+ {
+  "name": "vc-friends-since-platforms",
+  "description": "FriendsSince + PlatformIndicators: Profile: when you became friends and which devices they're on",
+  "version": "3.2.0",
+  "format": "js",
+  "platform": "desktop",
+  "url": "vc-friends-since-platforms.js",
+  "sha256": "abe0c93da649bb1b8eb7c55446bc410042f2c34f5ad228fe1421f65a5c302077"
+ },
+ {
+  "name": "vc-new-guild-settings",
+  "description": "NewGuildSettings: Mutes new servers and tones down their notifications when you join",
+  "version": "3.2.0",
+  "format": "js",
+  "platform": "desktop",
+  "url": "vc-new-guild-settings.js",
+  "sha256": "66d471e678896644a38f39dcc100c866de22cf45a42507eff57331995e0b118b"
+ },
+ {
+  "name": "vc-noblockedmessages",
+  "description": "NoBlockedMessages: Hides blocked people everywhere: chat, replies, pins, search (local only)",
+  "version": "3.2.0",
+  "format": "js",
+  "platform": "desktop",
+  "url": "vc-noblockedmessages.js",
+  "sha256": "2994ea6c78b95b8e11d62cdf4fd83b5a74bb395ef9e48fb925ecb667f6cc521e"
+ },
+ {
+  "name": "vc-noreplyping",
+  "description": "NoReplyPing: Replies don't ping the person you reply to",
+  "version": "3.2.0",
+  "format": "js",
+  "platform": "desktop",
+  "url": "vc-noreplyping.js",
+  "sha256": "963f3c4a7ef647ec9a09faec973ea1e335ab7d8cc43d483d934c18add4b27b93"
+ },
+ {
+  "name": "vc-notrack",
+  "description": "NoTrack: Blocks Discord analytics, metrics, upsell and quest pings",
+  "version": "3.2.0",
+  "format": "js",
+  "platform": "desktop",
+  "url": "vc-notrack.js",
+  "sha256": "160f7200c05a5e05a47b1aff492a424e7ce02d3dc6c08eb2e19a0e7d859b22d0"
+ },
+ {
+  "name": "vc-snippets",
+  "description": "Snippets: Type ;;t name to insert a saved text",
+  "version": "3.2.0",
+  "format": "js",
+  "platform": "desktop",
+  "url": "vc-snippets.js",
+  "sha256": "34e0c5c092eaf6e839f9b900e0fe71dd7555f6af47f37168bc9f17d071cc05dd"
+ },
+ {
+  "name": "vc-stickersense",
+  "description": "StickerSense: Type ;;word for your best sticker / GIF / reaction pic (previews strip while you type, or Discord's GIF picker: yours come first)",
+  "version": "3.2.0",
+  "format": "js",
+  "platform": "desktop",
+  "url": "vc-stickersense.js",
+  "sha256": "f8098574be1275b59c0e72c134d9377ffe3c0a64b421194d8c2a8704b75e70d0"
+ },
+ {
+  "name": "vc-voice-download",
+  "description": "VoiceDownload: Message menu: copy file links of voice messages and attachments",
+  "version": "3.2.0",
+  "format": "js",
+  "platform": "desktop",
+  "url": "vc-voice-download.js",
+  "sha256": "a3c0d5feda66afe75b96a65aa8c41d8ba45be704824ec58ff02abfe7949e9dd3"
+ },
+ {
+  "name": "stickersense-picker",
+  "description": "StickerSense picker (visual)",
+  "version": "2.2.0",
+  "format": "wasm",
+  "platform": "desktop",
+  "url": "stickersense-picker.wasm",
+  "sha256": "5147df601fb90f917d55dd8218888c3b0c511a516206af631ad1cf374ee253a7"
+ },
+ {
+  "name": "VencordPhoenix.exe",
+  "format": "app",
+  "version": "1.4.0",
+  "url": "../downloads/app/VencordPhoenix.exe",
+  "sha256": "619df8ac0b042a7b4b5327d35c56e41de3d8255459a6ef8ebf3bebc314108696",
+  "news_es": "Clic central y barra para desplazarte.|Atajos de teclado: m\u00edralos en el \u00ab?\u00bb.",
+  "news_en": "Middle-click and scrollbar scrolling.|Keyboard shortcuts: see the \u201c?\u201d.",
+  "news_de": "Scrollen per Mittelklick und Leiste.|Tastenk\u00fcrzel: siehe \u201e?\u201c.",
+  "news": "Clic central y barra para desplazarte.|Atajos de teclado: m\u00edralos en el \u00ab?\u00bb."
+ },
+ {
+  "name": "stickersense.exe",
+  "format": "app",
+  "version": "1.4.0",
+  "url": "../downloads/app/stickersense.exe",
+  "sha256": "c836ba09058f8c58be954f3c4b67c37b7cad10cb6f5edeb95313437f539bcf64",
+  "news_es": "Clic central y barra para desplazarte.|Atajos de teclado: m\u00edralos en el \u00ab?\u00bb.",
+  "news_en": "Middle-click and scrollbar scrolling.|Keyboard shortcuts: see the \u201c?\u201d.",
+  "news_de": "Scrollen per Mittelklick und Leiste.|Tastenk\u00fcrzel: siehe \u201e?\u201c.",
+  "news": "Clic central y barra para desplazarte.|Atajos de teclado: m\u00edralos en el \u00ab?\u00bb."
+ }
+]
