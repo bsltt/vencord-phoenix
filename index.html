@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<!-- the page is already dark: Dark Reader would repaint it and box every label -->
+<meta name="darkreader-lock">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#120b0e">
+<title>Pyra</title>
+<meta name="description" content="Pyra: plugins for Discord Phoenix. Windows, macOS, Linux.">
+<meta property="og:title" content="Pyra">
+<meta property="og:description" content="Pyra: plugins for Discord Phoenix. Windows, macOS, Linux.">
+<link rel="icon" href="favicon.png">
+<link rel="preload" href="scene.png" as="image">
+<link rel="preload" href="fonts/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
+<script defer src="site.0fce05d444.js"></script>
+<style>
+  @font-face { font-family: "Google Sans Flex"; src: url(fonts/google-sans-flex.woff2) format("woff2"); font-weight: 400 760; font-display: swap; }
+  :root {
+    --bg: #120b0e; --card: #1b1217; --card-hi: #2a1b22; --well: #0e080b;
+    --text: #fbf1ec; --muted: #d6c6cc; --faint: #ad9aa4;
+    --primary: #f2643f; --primary-hi: #ff7a52; --on-primary: #2b0d06;
+    --spring-fast: linear(0, 0.008 1.3%, 0.031 2.7%, 0.066 4%, 0.124 5.7%, 0.254 8.7%, 0.653 17%, 0.763 19.7%, 0.846 22%, 0.917 24.3%, 0.981 27%, 1.029 29.7%, 1.062 32.3%, 1.089 36.3%, 1.094 40.7%, 1.081 46%, 1.019 60.3%, 0.998 68.7%, 0.991 80%, 1);
+    --out: cubic-bezier(.23, 1, .32, 1);
+    --n: 4px;
+    --t-s: 13px; --t-m: 15px; --t-b: 16px; --t-l: 20px; /* the only text sizes besides the headline */
+    --notch: polygon(0 calc(var(--n) * 2), var(--n) calc(var(--n) * 2), var(--n) var(--n), calc(var(--n) * 2) var(--n), calc(var(--n) * 2) 0,
+      calc(100% - var(--n) * 2) 0, calc(100% - var(--n) * 2) var(--n), calc(100% - var(--n)) var(--n), calc(100% - var(--n)) calc(var(--n) * 2), 100% calc(var(--n) * 2),
+      100% calc(100% - var(--n) * 2), calc(100% - var(--n)) calc(100% - var(--n) * 2), calc(100% - var(--n)) calc(100% - var(--n)), calc(100% - var(--n) * 2) calc(100% - var(--n)), calc(100% - var(--n) * 2) 100%,
+      calc(var(--n) * 2) 100%, calc(var(--n) * 2) calc(100% - var(--n)), var(--n) calc(100% - var(--n)), var(--n) calc(100% - var(--n) * 2), 0 calc(100% - var(--n) * 2));
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { color-scheme: dark; background: var(--bg); }
+  body {
+    min-height: 100svh; max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column;
+    font: 400 var(--t-b)/1.5 "Google Sans Flex", system-ui, sans-serif; font-variation-settings: "ROND" 0;
+    color: var(--text); -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none;
+  }
+  /* nothing moves until app.js says the font is there */
+  .top, main, footer { padding: 0 20px; transition: opacity 360ms var(--out); }
+  html:not(.ready) :is(.top, main, footer) { opacity: 0; }
+  html:not(.ready) * { animation-play-state: paused !important; }
+  a { color: var(--text); text-underline-offset: 3px; text-decoration-color: var(--faint); }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+  .card { background: var(--card); clip-path: var(--notch); }
+  canvas { image-rendering: pixelated; }
+
+  /* the landscape behind everything. The poster is the drawing itself: there before any script, and all
+     there is without WebGL. water.js reads its place from here: --shore is where the lake starts */
+  :root { --px: 4; --shore: clamp(620px, 78svh, 880px); --peak: 74vw; }
+  @media (min-width: 2561px) { :root { --px: 5; } }
+  @media (min-width: 3201px) { :root { --px: 6; --shore: 1056px; } }
+  .poster { position: fixed; inset: 0; z-index: -2; image-rendering: pixelated; background: url(scene.png) no-repeat;
+    background-size: calc(640px * var(--px)) auto;
+    background-position: clamp(100vw - 640px * var(--px), var(--peak) - 440px * var(--px), 0px) calc(var(--shore) - 176px * var(--px)); }
+  .sea { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; }
+  .sea, .dl .fx { opacity: 0; transition: opacity 300ms linear; }
+  .sea.live, .dl .fx.live { opacity: 1; }
+
+  .top { position: absolute; z-index: 1; right: max(0px, 50vw - 560px); padding-top: 20px; }
+  .lang { all: unset; cursor: pointer; font-size: var(--t-m); line-height: 44px; font-weight: 600; color: var(--muted); padding: 0 16px; background: var(--card); clip-path: var(--notch); transition: color 150ms, background-color 150ms; }
+  .lang:focus-visible { outline: 2px solid var(--primary); outline-offset: -4px; }
+
+  main { display: grid; gap: 16px; padding-bottom: 72px; }
+  /* the first screen: words and download on the left, the volcano on the right */
+  .hero { display: flex; flex-direction: column; justify-content: center; gap: 28px; width: min(100%, 540px); min-height: calc(var(--shore) + 24px); padding: 24px 0; }
+  .mark { display: flex; align-items: flex-end; gap: 2px; width: fit-content; margin: 0 0 12px -10px; }
+  .mark h1 { padding-bottom: 7px; line-height: 1; font-size: var(--t-l); font-weight: 700; font-variation-settings: "ROND" 100; }
+  .flame { width: 48px; height: 48px; }
+  .lede { width: max-content; max-width: calc(100vw - 32px); font-size: clamp(36px, 5vw, 64px); line-height: 1.04; font-weight: 700; letter-spacing: -.032em; font-variation-settings: "ROND" 60; }
+  /* the box reaches past the line so descenders (p, g) are painted whole */
+  .lede .wd { display: inline-block; padding: .06em .04em .24em; margin: -.06em -.04em -.24em; --hue: var(--text); --warm: #ff9a66; --core: #ffc79c; animation: word 640ms var(--out) both; animation-delay: calc(60ms + var(--i) * 45ms); }
+  .lede em { display: block; font-style: normal; color: var(--primary); }
+  .lede em .wd { --hue: var(--primary); --warm: #ffa070; --core: #ffe6d2; }
+  .lede.hot .wd {
+    color: transparent; -webkit-background-clip: text; background-clip: text;
+    background-image: radial-gradient(circle 190px at var(--x) var(--y),
+      color-mix(in oklab, var(--core) calc(var(--heat) * 100%), var(--hue)), color-mix(in oklab, var(--warm) calc(var(--heat) * 100%), var(--hue)) 34%, var(--hue));
+  }
+  @media (forced-colors: active) { .lede.hot .wd { color: CanvasText; background: none; } }
+
+  .get, .steps, .log { animation: rise 700ms var(--out) both; }
+  .steps { animation-delay: 80ms; } .log { animation-delay: 160ms; }
+  .get { display: flex; flex-direction: column; gap: 8px; padding: 8px; }
+  .group { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; background: var(--well); clip-path: var(--notch); }
+  .group::before { /* the picked system */
+    content: ""; position: absolute; inset: 4px auto 4px 4px; width: calc((100% - 8px) / 3);
+    background: var(--card-hi); clip-path: var(--notch); box-shadow: inset 0 -3px 0 var(--primary);
+    transform: translateX(calc(var(--i, 0) * 100%)); transition: transform 350ms var(--spring-fast);
+  }
+  .group button { all: unset; position: relative; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; font-size: var(--t-m); font-weight: 600; color: var(--faint); transition: color 150ms; }
+  .group button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+  .group svg { width: 26px; height: 26px; padding: 5px; fill: currentColor; background: #1a1115; clip-path: var(--notch); transition: transform 300ms var(--out), background-color 200ms; }
+  .group [aria-selected="true"] { color: var(--text); }
+  .group [aria-selected="true"] svg { color: var(--primary); background: #3a1d18; transform: scale(1.1); }
+  .group button:active svg { transform: scale(.88); }
+
+  .dl {
+    position: relative; isolation: isolate; overflow: clip; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 76px; padding: 0 10px 0 20px;
+    background: var(--primary) url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAATBAMAAACpedR4AAAAGFBMVEX/jWP4d1D0akTyZD/wYDruXDUAAAAAAAAYtxM0AAACYUlEQVR42k2TQW4bRxBFXw1nFxtTpdDrSPABQobea4iM1rGAHFNAEiBZiUDGBxDCHEDyHIBW1cTZmcPKooeKe9Vo1P/1q/5v2UA+VQoAzyGm2GPIxRpROP7+HrhTMt60wM6tu69XGTyO66gU5Gos2Awygbcb/bQHoP4GoHEPAO7jTefrIACCShQ4FbAbBAS83R72CtD2AJgCfJGfW2fxOpnBiDEfH1EyAHSxPfQAcgCQegvwW4cXgTikVy+0+eRXKuAkwMIOPZC5A5TaguMSB7gcyCTJ6qXtRzME0wwQkK45AP2t390HLbwi2wRwAUDsYgb7c1wYoIimUG5wvB/rWxULaPPuj3OjADCoAKrGxZQAMSNm39pm94s01F3XNT215PxuekIUCtgDMz3TGkNpW+PSlW3fHKCTliI4cyilFSTI1RmKaJ5kvrJEisE/9RzZzSX75TSAQDVPMI9pppXG46zbWupXheew+7Xxu14NpnG1fiaAqhgjZmZZtF8lD3sF/xzAdQ9QN8HNbXP4gFmz1MX1AMqLVcBlafKtekw9yYS7j+7u0L6H+kYPO+hb0drlUqj2/6dTBkCUd5ZxPDMuJsD5UCfQNb7bjSCqClZ9EhjixT9RYGMZPfzFHmj2gP+L9sBW3ZeAsFComgdOWZJenZij3Woe4yESYJ0eHK+9/DJRaQHGEKUSf/o42gAYOqeez0Ls3JiAf57J+BvKZttxWVROiFYb9dDVaGZYDuealaYsf7CApIFpASvcPf5ctgDHunlAKt6ZbRaFbfXV6u3H7+OyDDEwfEeJS47HHiB1G/vpP5TcFLG+apuZAAAAAElFTkSuQmCC) 0 100% / 480px 76px repeat-x; image-rendering: pixelated;
+    color: var(--on-primary); text-decoration: none; clip-path: var(--notch); transition: transform 208ms var(--out);
+  }
+  .dl .fx { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; transition: opacity 300ms linear, filter 260ms; }
+  .dl::after { content: ""; position: absolute; inset: 0 auto 0 -24%; width: 12%; background: rgba(255, 240, 225, .16); } /* the light app.js sends across */
+  .dl span { display: grid; gap: 2px; flex: 1; container-type: inline-size; }
+  .dl b { font-size: min(var(--t-l), 8cqi); white-space: nowrap; line-height: 1.2; font-weight: 720; font-variation-settings: "ROND" 100; }
+  .dl small { font-size: var(--t-s); font-weight: 600; opacity: .9; }
+  .dl .arrow { flex: none; width: 56px; height: 56px; padding: 10px 14.5px; background: var(--on-primary); clip-path: var(--notch); transition: transform 455ms var(--spring-fast); }
+  .dl:active { transform: scale(.98); }
+  .dl:active .arrow { transform: translateY(2px); }
+  .dl[aria-disabled="true"] { filter: saturate(.35) brightness(.8); }
+  .note { padding: 6px 12px 8px; font-size: var(--t-m); color: var(--muted); }
+
+  .steps { list-style: none; counter-reset: s; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 8px; }
+  .steps li { counter-increment: s; display: grid; grid-template-columns: 36px 1fr; gap: 14px; align-items: center; padding: 8px 12px; background: var(--well); clip-path: var(--notch); font-size: var(--t-m); line-height: 1.4; color: var(--muted); transition: background-color 150ms; }
+  .steps li::before { content: counter(s); display: grid; place-items: center; height: 36px; background: #2a161c; color: var(--primary); font-weight: 720; font-variation-settings: "ROND" 100; clip-path: var(--notch); transition: background-color 260ms, color 260ms; }
+  .steps b { color: var(--text); font-weight: 650; }
+  .steps code { font: 600 var(--t-s) ui-monospace, monospace; color: var(--text); background: var(--card-hi); padding: 2px 6px; }
+
+  /* what's new: the newest open, the rest folded */
+  .log { padding: 24px 24px 12px; }
+  .log h2 { margin-bottom: 20px; font-size: var(--t-l); line-height: 1.2; font-weight: 700; font-variation-settings: "ROND" 100; }
+  .log article { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 8px 32px; padding-bottom: 20px; }
+  .log article + article { padding-top: 20px; border-top: 4px solid var(--well); }
+  .log h3 { font-size: var(--t-l); line-height: 1.2; font-weight: 700; color: var(--primary); font-variation-settings: "ROND" 100; }
+  .log time { display: block; margin-top: 4px; font-size: var(--t-s); font-weight: 400; color: var(--faint); font-variation-settings: "ROND" 0; }
+  .log ul { list-style: none; display: grid; gap: 8px; max-width: 74ch; font-size: var(--t-m); line-height: 1.45; color: var(--muted); }
+  .log li { position: relative; padding-left: 20px; transition: color 150ms; }
+  .log li::before { content: ""; position: absolute; left: 0; top: .5em; width: 8px; height: 8px; background: #b34a26; transition: background-color 150ms; }
+  .log details { border-top: 4px solid var(--well); interpolate-size: allow-keywords; }
+  .log details::details-content { block-size: 0; overflow: clip; transition: block-size 320ms var(--out), content-visibility 320ms allow-discrete; }
+  .log details[open]::details-content { block-size: auto; }
+  .log summary { cursor: pointer; width: fit-content; margin-top: 8px; list-style: none; line-height: 44px; font-size: var(--t-m); font-weight: 600; color: var(--muted); transition: color 150ms; }
+  .log summary::-webkit-details-marker { display: none; }
+  .log summary::after { content: " +"; color: var(--primary); } .log details[open] summary::after { content: " −"; }
+  .log summary:focus-visible { outline-offset: -4px; }
+
+  footer { margin: auto auto 0; padding-bottom: 18px; }
+  footer p { font-size: var(--t-s); color: var(--muted); background: var(--bg); padding: 7px 14px; clip-path: var(--notch); text-align: center; text-wrap: balance; }
+
+  @media (hover: hover) {
+    a:hover { text-decoration-color: var(--primary); }
+    .lang:hover { color: var(--text); background: var(--card-hi); }
+    .group button:hover, .log summary:hover { color: var(--text); }
+    .group [aria-selected="false"]:hover svg { transform: translateY(-1px) rotate(-4deg); }
+    .dl:hover .fx { filter: brightness(1.08); } .dl:hover .arrow { transform: translateY(1px); }
+    .log li:hover { color: var(--text); } .log li:hover::before { background: var(--primary-hi); }
+    .steps li:hover { background: #1d1014; } .steps li:hover::before { background: var(--primary); color: var(--on-primary); }
+  }
+  @keyframes word { from { opacity: 0; transform: translateY(.22em); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+
+  @media (max-width: 760px) {
+    /* headline, volcano, download: the card stands on the lake */
+    :root { --px: 2; --shore: clamp(462px, 58svh, 520px); --peak: 58vw; }
+    .top { right: 0; padding: 16px 16px 0; }
+    main { gap: 12px; padding: 0 16px 72px; }
+    .hero { justify-content: flex-start; min-height: 0; padding: 20px 0 0; }
+    .get { margin-top: auto; } .hero { min-height: calc(var(--shore) + 150px); }
+    .steps { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .log { padding: 20px 20px 8px; } .log h2 { margin-bottom: 16px; }
+    .log article { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .log time { display: inline; margin-left: 6px; }
+  }
+  @media (max-width: 400px) { .group button { gap: 4px; font-size: var(--t-s); } .dl { padding-left: 14px; } }
+  @media (max-width: 340px) { .group svg { display: none; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body data-files="{&quot;version&quot;:&quot;1.9.0&quot;,&quot;date&quot;:&quot;2027-01-02T08:12:52.627141+00:00&quot;,&quot;files&quot;:[{&quot;name&quot;:&quot;Pyra-Setup-x86_64.AppImage&quot;,&quot;size&quot;:4520440},{&quot;name&quot;:&quot;Pyra-Setup.dmg&quot;,&quot;size&quot;:6988631},{&quot;name&quot;:&quot;Pyra-Setup.exe&quot;,&quot;size&quot;:6460928}]}" data-log="[{&quot;version&quot;:&quot;1.9.0&quot;,&quot;date&quot;:&quot;2027-01-02&quot;,&quot;card&quot;:{&quot;es&quot;:[&quot;Los botones ocultos ya no vuelven a salir.&quot;,&quot;Ajustes nuevos, y los GIFs se mandan enteros.&quot;],&quot;en&quot;:[&quot;Hidden buttons stay hidden now.&quot;,&quot;New settings, and GIFs always send whole.&quot;],&quot;de&quot;:[&quot;Ausgeblendete Knöpfe bleiben jetzt weg.&quot;,&quot;Neue Einstellungen, GIFs kommen ganz an.&quot;]},&quot;es&quot;:[&quot;Los botones de Discord que ocultas ya no vuelven a salir: Pyra comprueba que siguen ocultos y lo arregla solo.&quot;,&quot;Ajustes del plugin hechos de nuevo: grupos claros, un interruptor por botón y «Reparar» si algo se ve fuera de sitio.&quot;,&quot;Al mandar un GIF o sticker ya nunca sale una «v». Si algo falla, no se manda nada.&quot;,&quot;Las búsquedas traen más GIFs y siguen al llegar al final. Favoritos es la primera pestaña.&quot;,&quot;El panel ya no se congela cuando el PC está muy ocupado.&quot;,&quot;Si un archivo de ajustes se daña, Pyra guarda una copia y sigue funcionando.&quot;,&quot;Instalador: si algo falla a mitad, todo queda como estaba. También muestra cuántos plugins lleva y avisa si un antivirus quitó algo.&quot;,&quot;El aviso de limpieza muestra cómo se queman los archivos viejos, y espera si pones el mouse encima.&quot;,&quot;La web dibuja menos en cada cuadro y baja el ritmo sola en equipos lentos.&quot;],&quot;en&quot;:[&quot;Discord buttons you hide stay hidden: Pyra checks on them and fixes it by itself.&quot;,&quot;Plugin settings made anew: clear groups, one switch per button, and “Repair” if something looks out of place.&quot;,&quot;Sending a GIF or sticker never leaves a “v” any more. If something fails, nothing is sent.&quot;,&quot;Searches bring more GIFs and go on at the end. Favorites is the first tab.&quot;,&quot;The panel no longer freezes when the PC is very busy.&quot;,&quot;If a settings file gets damaged, Pyra keeps a copy and carries on.&quot;,&quot;Installer: if something fails halfway, everything goes back as it was. It also counts the plugins as they arrive and tells you if an antivirus removed a file.&quot;,&quot;The cleanup notice shows the old files burning away, and waits while your pointer is on it.&quot;,&quot;The website draws less in each frame and slows down by itself on slow computers.&quot;],&quot;de&quot;:[&quot;Ausgeblendete Discord-Knöpfe bleiben weg: Pyra prüft das und behebt es selbst.&quot;,&quot;Plugin-Einstellungen ganz neu: klare Gruppen, ein Schalter pro Knopf und „Reparieren“, falls etwas nicht stimmt.&quot;,&quot;Beim Senden eines GIFs oder Stickers bleibt nie mehr ein „v“. Geht etwas schief, wird nichts gesendet.&quot;,&quot;Suchen bringen mehr GIFs und gehen am Ende weiter. Favoriten ist der erste Tab.&quot;,&quot;Das Panel friert nicht mehr ein, wenn der PC stark ausgelastet ist.&quot;,&quot;Ist eine Einstellungsdatei beschädigt, behält Pyra eine Kopie und läuft weiter.&quot;,&quot;Installer: Geht mittendrin etwas schief, ist alles wieder wie vorher. Er zählt auch die Plugins mit und sagt, wenn ein Virenschutz etwas entfernt hat.&quot;,&quot;Der Aufräum-Hinweis zeigt, wie die alten Dateien verbrennen, und wartet, solange der Mauszeiger darauf liegt.&quot;,&quot;Die Website zeichnet pro Bild weniger und wird auf langsamen Computern von selbst ruhiger.&quot;]},{&quot;version&quot;:&quot;1.8.3&quot;,&quot;date&quot;:&quot;2026-12-27&quot;,&quot;card&quot;:{&quot;es&quot;:[&quot;El aviso de versión nueva ahora es pixel art.&quot;],&quot;en&quot;:[&quot;The new-version notice is pixel art now.&quot;],&quot;de&quot;:[&quot;Der Hinweis auf neue Versionen ist jetzt Pixel-Art.&quot;]},&quot;es&quot;:[&quot;El aviso de versión nueva ahora tiene el estilo de Pyra: la llama viva, brasas y bordes de píxeles.&quot;],&quot;en&quot;:[&quot;The new-version notice now looks like Pyra: the living flame, embers and pixel edges.&quot;],&quot;de&quot;:[&quot;Der Hinweis auf neue Versionen sieht jetzt nach Pyra aus: lebendige Flamme, Glut und Pixelkanten.&quot;]},{&quot;version&quot;:&quot;1.8.2&quot;,&quot;date&quot;:&quot;2026-12-27&quot;,&quot;card&quot;:{&quot;es&quot;:[&quot;Discord vuelve a abrirse desde la barra de tareas.&quot;],&quot;en&quot;:[&quot;Discord opens from the taskbar again.&quot;],&quot;de&quot;:[&quot;Discord öffnet sich wieder über die Taskleiste.&quot;]},&quot;es&quot;:[&quot;Los GIF ya no se quedan en blanco ni vuelven a empezar al deslizar, y van a su velocidad normal.&quot;,&quot;Pulsar el icono de la barra abre Discord cuando está minimizado, también si Windows solo lo activaba.&quot;,&quot;El icono de Pyra saca a Discord de la pantalla completa (F11) y lo deja en su ventana normal.&quot;,&quot;Ocultar el botón de GIF cubre más variantes de la barra de chat.&quot;,&quot;Pyra solo pega y envía con Discord al frente. Un pin que tarda se cancela si sigues con otra cosa.&quot;,&quot;Una imagen dañada o gigante ya no puede cerrar el panel.&quot;,&quot;Cuando hay versión nueva, un aviso suave entra en el panel con un botón Actualizar. Se va solo y no cierra Discord.&quot;],&quot;en&quot;:[&quot;GIFs no longer go blank or start over while you scroll, and play at their normal speed.&quot;,&quot;Clicking the taskbar icon opens a minimized Discord, also where Windows only activated it.&quot;,&quot;Pyra&#x27;s icon takes Discord out of full screen (F11), back to its normal window.&quot;,&quot;Hiding the GIF button covers more variants of the chat bar.&quot;,&quot;Pyra only pastes and sends with Discord in front. A slow pin is dropped if you move on to something else.&quot;,&quot;A broken or giant picture can no longer close the panel.&quot;,&quot;When a new version is out, a soft notice slides into the panel with an Update button. It leaves on its own and doesn&#x27;t close Discord.&quot;],&quot;de&quot;:[&quot;GIFs werden beim Scrollen nicht mehr leer, starten nicht neu und laufen in normalem Tempo.&quot;,&quot;Ein Klick auf das Taskleistensymbol öffnet ein minimiertes Discord, auch wenn Windows es nur aktivierte.&quot;,&quot;Das Pyra-Symbol holt Discord aus dem Vollbild (F11) zurück ins normale Fenster.&quot;,&quot;Das Ausblenden der GIF-Taste deckt mehr Varianten der Chatleiste ab.&quot;,&quot;Pyra fügt nur ein und sendet, wenn Discord vorn ist. Ein langsamer Pin entfällt, wenn du etwas anderes machst.&quot;,&quot;Ein defektes oder riesiges Bild kann das Panel nicht mehr schließen.&quot;,&quot;Gibt es eine neue Version, gleitet ein dezenter Hinweis mit Aktualisieren-Knopf ins Panel. Er verschwindet von selbst und schließt Discord nicht.&quot;]},{&quot;version&quot;:&quot;1.8.1&quot;,&quot;date&quot;:&quot;2026-12-27&quot;,&quot;card&quot;:{&quot;es&quot;:[&quot;El icono vuelve a traer Discord al frente.&quot;,&quot;Búsquedas relacionadas, y la lista sigue sola.&quot;],&quot;en&quot;:[&quot;The icon brings Discord to the front again.&quot;,&quot;Related searches, and lists that keep going.&quot;],&quot;de&quot;:[&quot;Das Symbol holt Discord wieder nach vorn.&quot;,&quot;Ähnliche Suchen, und Listen, die weitergehen.&quot;]},&quot;es&quot;:[&quot;Pulsar el icono con Discord abierto lo trae al frente, también si estaba en la bandeja o cerrándose.&quot;,&quot;Un Discord recién abierto o actualizándose ya no se queda sin plugins.&quot;,&quot;Búsquedas relacionadas arriba de los GIFs. Al llegar abajo, la lista sigue con ellas.&quot;,&quot;Los GIFs cargan más a la vez, y una palabra ya no espera a la anterior.&quot;,&quot;Con la llama puesta, los botones de regalo, GIF y stickers de Discord se ocultan. Se cambia en los ajustes.&quot;,&quot;Ajustes más ordenados, con ocho colores listos para la llama o el tuyo.&quot;],&quot;en&quot;:[&quot;Clicking the icon with Discord open brings it to the front, even from the tray or while it is closing.&quot;,&quot;A Discord that just opened or is updating no longer ends up without plugins.&quot;,&quot;Related searches above the GIFs. At the bottom, the list goes on with them.&quot;,&quot;More GIFs load at once, and a word no longer waits for the one before.&quot;,&quot;With the flame on, Discord&#x27;s gift, GIF and sticker buttons are hidden. You can change it in the settings.&quot;,&quot;Tidier settings, with eight ready colors for the flame or your own.&quot;],&quot;de&quot;:[&quot;Ein Klick auf das Symbol holt ein offenes Discord nach vorn, auch aus dem Infobereich oder beim Beenden.&quot;,&quot;Ein gerade gestartetes oder aktualisierendes Discord bleibt nicht mehr ohne Plugins.&quot;,&quot;Ähnliche Suchen über den GIFs. Unten geht die Liste mit ihnen weiter.&quot;,&quot;Mehr GIFs laden gleichzeitig, und ein Wort wartet nicht mehr auf das vorige.&quot;,&quot;Mit der Flamme sind Discords Knöpfe für Geschenke, GIFs und Sticker ausgeblendet. In den Einstellungen änderbar.&quot;,&quot;Aufgeräumte Einstellungen, mit acht fertigen Farben für die Flamme oder deiner eigenen.&quot;]},{&quot;version&quot;:&quot;1.8.0&quot;,&quot;date&quot;:&quot;2026-12-27&quot;,&quot;card&quot;:{&quot;es&quot;:[&quot;Tus plugins ahora son los de Sunbird, siempre al día.&quot;,&quot;Borra solo las versiones viejas de Discord.&quot;],&quot;en&quot;:[&quot;Your plugins are now Sunbird&#x27;s own, always up to date.&quot;,&quot;Old Discord versions are cleaned up for you.&quot;],&quot;de&quot;:[&quot;Deine Plugins kommen jetzt von Sunbird, immer aktuell.&quot;,&quot;Alte Discord-Versionen werden aufgeräumt.&quot;]},&quot;es&quot;:[&quot;Un solo plugin nuestro: «Pyra: stickers &amp; GIFs», con sus ajustes. Tus favoritos y recientes siguen ahí.&quot;,&quot;Los demás se cambian por los de Sunbird y quedan encendidos los que usabas.&quot;,&quot;El instalador muestra toda la lista de Sunbird, con buscador.&quot;,&quot;Versiones viejas de Discord, Sunbird y Pyra: se borran solas, o no, si lo apagas. La tarjeta dice qué se borró y cuánto.&quot;,&quot;Tus GIFs favoritos van de nuevo a viejo, y tus stickers favoritos salen primero en su pestaña.&quot;],&quot;en&quot;:[&quot;One plugin of ours: “Pyra: stickers &amp; GIFs”, with its own settings. Your favorites and recents stay.&quot;,&quot;The rest are swapped for Sunbird&#x27;s, with the ones you used still on.&quot;,&quot;The installer shows Sunbird&#x27;s whole list, with search.&quot;,&quot;Old versions of Discord, Sunbird and Pyra are removed, unless you turn that off. The card says what went and how much.&quot;,&quot;Favorite GIFs go newest first, and favorite stickers lead their tab.&quot;],&quot;de&quot;:[&quot;Ein Plugin von uns: „Pyra: stickers &amp; GIFs“, mit eigenen Einstellungen. Favoriten und Zuletzt bleiben.&quot;,&quot;Die übrigen werden durch die von Sunbird ersetzt, deine bleiben an.&quot;,&quot;Das Setup zeigt Sunbirds ganze Liste, mit Suche.&quot;,&quot;Alte Versionen von Discord, Sunbird und Pyra werden gelöscht, außer du schaltest es ab. Die Karte zeigt, was weg ist und wie viel.&quot;,&quot;Favoriten-GIFs: neueste zuerst. Favoriten-Sticker stehen in ihrem Tab ganz oben.&quot;]},{&quot;version&quot;:&quot;1.7.0&quot;,&quot;date&quot;:&quot;2026-12-25&quot;,&quot;card&quot;:{&quot;es&quot;:[&quot;Recientes: lo último que enviaste, a mano.&quot;,&quot;Lo que ocultas se recupera desde «Ocultos».&quot;],&quot;en&quot;:[&quot;Recent: what you sent last, close at hand.&quot;,&quot;Bring hidden ones back from “Hidden”.&quot;],&quot;de&quot;:[&quot;Zuletzt: was du gesendet hast, griffbereit.&quot;,&quot;Ausgeblendetes jederzeit zurückholen.&quot;]},&quot;es&quot;:[&quot;Recientes guarda en tu PC los últimos 60 GIFs y stickers que enviaste.&quot;,&quot;«Ocultos» aparece arriba en el panel: muestra uno otra vez o todos a la vez.&quot;,&quot;Clic derecho: ver parecidos y copiar enlace.&quot;,&quot;Abrir Pyra con Discord ya abierto trae su ventana al frente.&quot;,&quot;Un solo icono en la barra de tareas: fija Pyra y es también el de Discord.&quot;],&quot;en&quot;:[&quot;Recent keeps the last 60 GIFs and stickers you sent, only on your PC.&quot;,&quot;“Hidden” shows at the top of the panel: bring back one, or all at once.&quot;,&quot;Right click: more like this, and copy link.&quot;,&quot;Opening Pyra while Discord is open brings its window forward.&quot;,&quot;One taskbar icon: pin Pyra and it is Discord&#x27;s too.&quot;],&quot;de&quot;:[&quot;Zuletzt merkt sich die letzten 60 GIFs und Sticker, nur auf deinem PC.&quot;,&quot;„Ausgeblendet“ steht oben im Panel: einzeln oder alle zurückholen.&quot;,&quot;Rechtsklick: Ähnliche zeigen und Link kopieren.&quot;,&quot;Pyra öffnen, während Discord läuft, holt das Fenster nach vorn.&quot;,&quot;Ein Symbol in der Taskleiste: Pyra anheften, Discord inklusive.&quot;]},{&quot;version&quot;:&quot;1.6.4&quot;,&quot;date&quot;:&quot;2026-12-25&quot;,&quot;card&quot;:{&quot;es&quot;:[&quot;Discord siempre vuelve con tus plugins.&quot;,&quot;Más resultados al bajar en el panel.&quot;],&quot;en&quot;:[&quot;Discord always comes back with your plugins.&quot;,&quot;More results as you scroll the panel.&quot;],&quot;de&quot;:[&quot;Discord startet immer mit deinen Plugins.&quot;,&quot;Mehr Ergebnisse beim Scrollen im Panel.&quot;]},&quot;es&quot;:[&quot;Si Discord se reabre sin plugins después de actualizarse, Pyra lo vuelve a abrir con ellos.&quot;,&quot;Al bajar en una búsqueda salen 50 resultados más.&quot;,&quot;Si una actualización de Pyra falla, vuelve sola a la versión anterior.&quot;],&quot;en&quot;:[&quot;If Discord reopens without plugins after an update, Pyra opens it again with them.&quot;,&quot;Scrolling down a search brings 50 more results.&quot;,&quot;If a Pyra update fails, it goes back to the previous version by itself.&quot;],&quot;de&quot;:[&quot;Startet Discord nach einem Update ohne Plugins, öffnet Pyra es wieder mit ihnen.&quot;,&quot;Beim Scrollen in der Suche kommen 50 weitere Ergebnisse.&quot;,&quot;Schlägt ein Pyra-Update fehl, kehrt es von selbst zur vorherigen Version zurück.&quot;]},{&quot;version&quot;:&quot;1.6.0&quot;,&quot;date&quot;:&quot;2026-12-24&quot;,&quot;card&quot;:{&quot;es&quot;:[&quot;Oculta GIFs y stickers con clic derecho.&quot;,&quot;Búsquedas más variadas.&quot;],&quot;en&quot;:[&quot;Hide GIFs and stickers with a right click.&quot;,&quot;More varied searches.&quot;],&quot;de&quot;:[&quot;GIFs und Sticker per Rechtsklick ausblenden.&quot;,&quot;Abwechslungsreichere Suche.&quot;]},&quot;es&quot;:[&quot;Oculta un GIF o sticker con clic derecho o Supr, y deshazlo si te equivocas.&quot;,&quot;Busca dentro de tus favoritos.&quot;,&quot;Resultados más variados, sin casi repetidos.&quot;,&quot;Enviar un GIF ya no borra la imagen o los archivos que tenías copiados.&quot;],&quot;en&quot;:[&quot;Hide a GIF or sticker with a right click or Del, and undo it if you slip.&quot;,&quot;Search inside your favorites.&quot;,&quot;More varied results, without near-copies.&quot;,&quot;Sending a GIF no longer clears the image or files you had copied.&quot;]},{&quot;version&quot;:&quot;1.4.0&quot;,&quot;date&quot;:&quot;2026-12-18&quot;,&quot;card&quot;:{&quot;es&quot;:[&quot;Clic central y barra para desplazarte.&quot;,&quot;Atajos de teclado: míralos en el «?».&quot;],&quot;en&quot;:[&quot;Middle-click and scrollbar scrolling.&quot;,&quot;Keyboard shortcuts: see the “?”.&quot;],&quot;de&quot;:[&quot;Scrollen per Mittelklick und Leiste.&quot;,&quot;Tastenkürzel: siehe „?“.&quot;]},&quot;es&quot;:[&quot;Desplázate con el clic central o arrastrando la barra.&quot;,&quot;Atajos de teclado: están en el «?» de la búsqueda.&quot;,&quot;Los favoritos guardados como video ya cargan.&quot;,&quot;El panel se desplaza más fluido.&quot;],&quot;en&quot;:[&quot;Scroll with a middle click or by dragging the scrollbar.&quot;,&quot;Keyboard shortcuts: listed under the “?” in the search line.&quot;,&quot;Favorites saved as video now load.&quot;,&quot;Smoother scrolling in the panel.&quot;]},{&quot;version&quot;:&quot;1.3.0&quot;,&quot;card&quot;:{&quot;es&quot;:[&quot;Ahora se llama Pyra.&quot;,&quot;Panel nuevo de stickers y GIFs.&quot;],&quot;en&quot;:[&quot;It&#x27;s called Pyra now.&quot;,&quot;New sticker and GIF panel.&quot;],&quot;de&quot;:[&quot;Heißt jetzt Pyra.&quot;,&quot;Neues Sticker- und GIF-Panel.&quot;]},&quot;date&quot;:&quot;2026-12-15&quot;,&quot;es&quot;:[&quot;Ahora se llama Pyra.&quot;,&quot;Panel nuevo de stickers y GIFs: buscas, y lo que escribiste sale primero.&quot;,&quot;Muestra tus GIFs favoritos de Discord.&quot;,&quot;Puedes apagar las actualizaciones automáticas al instalar.&quot;],&quot;en&quot;:[&quot;It&#x27;s called Pyra now.&quot;,&quot;New sticker and GIF panel: search, and what you typed comes first.&quot;,&quot;It shows your favorite GIFs from Discord.&quot;,&quot;You can turn off automatic updates during setup.&quot;]},{&quot;version&quot;:&quot;1.2.0&quot;,&quot;date&quot;:&quot;2026-12-13&quot;,&quot;es&quot;:[&quot;Se actualiza sola al abrirla.&quot;,&quot;Botón de stickers dentro de Discord.&quot;,&quot;Un solo acceso directo, sin ventanas negras.&quot;],&quot;en&quot;:[&quot;Updates itself when you open it.&quot;,&quot;Sticker button inside Discord.&quot;,&quot;One shortcut, no black windows.&quot;]},{&quot;version&quot;:&quot;1.0.0&quot;,&quot;date&quot;:&quot;2026-11-28&quot;,&quot;es&quot;:[&quot;Primera versión, para Windows, macOS y Linux.&quot;],&quot;en&quot;:[&quot;First version, for Windows, macOS and Linux.&quot;]}]">
+<div class="poster" aria-hidden="true"></div>
+<canvas class="sea" data-water="scene" aria-hidden="true"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-win" viewBox="0 0 24 24"><path d="M0,0H11.377V11.372H0ZM12.623,0H24V11.372H12.623ZM0,12.623H11.377V24H0Zm12.623,0H24V24H12.623"/></symbol>
+  <symbol id="i-mac" viewBox="0 0 24 24"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></symbol>
+  <symbol id="i-linux" viewBox="0 0 24 24"><path d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z"/></symbol>
+</svg>
+<header class="top"><button class="lang" id="lang" type="button"></button></header>
+<main>
+  <div class="hero">
+  <section class="head">
+    <div class="mark"><canvas class="flame" data-sprite="phoenix" aria-hidden="true"></canvas><h1>Pyra</h1></div>
+    <p class="lede" data-t="lede"></p>
+  </section>
+  <section class="get card">
+    <div class="group" role="tablist" aria-label="OS">
+      <button role="tab" data-os="win"><svg aria-hidden="true"><use href="#i-win"/></svg>Windows</button>
+      <button role="tab" data-os="mac"><svg aria-hidden="true"><use href="#i-mac"/></svg>macOS</button>
+      <button role="tab" data-os="linux"><svg aria-hidden="true"><use href="#i-linux"/></svg>Linux</button>
+    </div>
+    <a class="dl" id="dl" href="downloads/Pyra-Setup.exe" download>
+      <canvas class="fx" data-water="button" aria-hidden="true"></canvas>
+      <span><b id="label">Download</b><small id="meta"></small></span>
+      <canvas class="arrow" data-sprite="arrow" aria-hidden="true"></canvas>
+    </a>
+    <p class="note" id="note"></p>
+  </section>
+  </div>
+  <ol class="steps card" id="steps" aria-live="polite"></ol>
+  <section class="log card">
+    <h2 data-t="log"></h2>
+    <div id="log"></div>
+  </section>
+</main>
+<footer><p data-t="foot"></p></footer>
+</body>
+</html>

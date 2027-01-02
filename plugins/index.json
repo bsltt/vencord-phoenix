@@ -1,0 +1,33 @@
+[
+ {
+  "name": "pyra-stickers-gifs",
+  "description": "Pyra: stickers & GIFs: Every sticker and GIF you like in one panel: click the flame in the chat bar, or type ;;word to send your best match",
+  "version": "4.1.0",
+  "format": "js",
+  "platform": "desktop",
+  "url": "pyra-stickers-gifs.js",
+  "sha256": "8c39ee93573287103dab87f157109085c29af7eba91a430241e268c91d5de924"
+ },
+ {
+  "name": "VencordPhoenix.exe",
+  "format": "app",
+  "version": "1.9.0",
+  "url": "../downloads/app/VencordPhoenix.exe",
+  "sha256": "6d887e9d991af88d49ab5fc393ab95b321bf5ec4e2502822bbcf279196745ca2",
+  "news_es": "Los botones ocultos ya no vuelven a salir.|Ajustes nuevos, y los GIFs se mandan enteros.",
+  "news_en": "Hidden buttons stay hidden now.|New settings, and GIFs always send whole.",
+  "news_de": "Ausgeblendete Kn\u00f6pfe bleiben jetzt weg.|Neue Einstellungen, GIFs kommen ganz an.",
+  "news": "Los botones ocultos ya no vuelven a salir.|Ajustes nuevos, y los GIFs se mandan enteros."
+ },
+ {
+  "name": "stickersense.exe",
+  "format": "app",
+  "version": "1.9.0",
+  "url": "../downloads/app/stickersense.exe",
+  "sha256": "cfddf4cbebf5c37288ba2f94d6e8dcea679611e5564f8771ef0d3c69d8d3ebc6",
+  "news_es": "Los botones ocultos ya no vuelven a salir.|Ajustes nuevos, y los GIFs se mandan enteros.",
+  "news_en": "Hidden buttons stay hidden now.|New settings, and GIFs always send whole.",
+  "news_de": "Ausgeblendete Kn\u00f6pfe bleiben jetzt weg.|Neue Einstellungen, GIFs kommen ganz an.",
+  "news": "Los botones ocultos ya no vuelven a salir.|Ajustes nuevos, y los GIFs se mandan enteros."
+ }
+]
